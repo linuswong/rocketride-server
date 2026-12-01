@@ -1,0 +1,86 @@
+.relay-org-tools, .relay-org-roster li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 10px 14px;
+	min-width: 0;
+}
+
+.relay-organizations > .relay-org-tools { margin-block: 18px; }
+.relay-org-tools > label { max-width: min(100%, 300px); }
+.relay-org-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+	gap: 14px;
+}
+
+.relay-org-grid > .relay-empty-card { margin-top: 12px; }
+.relay-organizations[data-onboarding] .relay-org-grid { max-width: 540px; }
+
+.relay-organizations label {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+	margin-top: 10px;
+	color: var(--relay-muted);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.relay-organizations input:not([type='checkbox']), .relay-organizations select {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	min-height: 38px;
+	padding: 7px 9px;
+	border: 1px solid var(--relay-control);
+	border-radius: 8px;
+	background: var(--relay-surface);
+	color: var(--relay-ink);
+}
+
+.relay-organizations input[type='checkbox'] { accent-color: var(--relay-accent); }
+.relay-organizations input[type='file'] { max-width: 100%; }
+.relay-organizations input[type='file']::file-selector-button { margin-inline-end: 8px; }
+
+.relay-organizations fieldset {
+	min-width: 0;
+	margin: 12px 0 0;
+	border: 1px solid var(--relay-line);
+	border-radius: 8px;
+}
+
+.relay-organizations fieldset label, .relay-org-roster li label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.relay-organizations fieldset label { margin-right: 12px; }
+.relay-org-details { margin-top: 28px; }
+
+.relay-org-roster ul, .relay-org-sources ul { margin-bottom: 0; padding: 0; list-style: none; }
+.relay-org-sources li, .relay-org-source-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.relay-org-sources li { justify-content: space-between; }
+.relay-org-sources li > *, .relay-org-source-access > * { min-width: 0; max-width: 100%; }
+.relay-org-roster li, .relay-org-sources li { padding-block: 13px; border-top: 1px solid var(--relay-line); }
+.relay-org-roster li:last-child, .relay-org-sources li:last-child { padding-bottom: 0; }
+.relay-org-roster li { align-items: center; }
+.relay-org-roster li div { flex: 1 1 180px; min-width: 0; }
+.relay-org-roster small, .relay-org-sources small { display: block; margin-top: 4px; color: var(--relay-muted); }
+.relay-org-roster li :is(label, button) { margin-top: 0; }
+
+.relay-org-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.relay-org-summary h2 { margin: 0; font-size: 23px; font-weight: 650; }
+.relay-org-summary span {
+	padding: 3px 9px;
+	border-radius: 20px;
+	background: var(--relay-accent-soft);
+	color: var(--relay-accent);
+	font-size: 12px;
+	font-weight: 650;
+}
+
+@media (max-width: 720px) {
+	.relay-organizations :is(input:not([type='checkbox']), select, .relay-org-tools button, .relay-empty-card button) { min-height: 44px; }
+}

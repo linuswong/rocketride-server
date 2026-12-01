@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "identity": "manager",
+      "question": "What is the fictional compensation planning budget?",
+      "method": "validated_model_answer",
+      "answer": "The fictional compensation planning budget is 42 paper stars. [1]",
+      "citations": [
+        {
+          "title": "Compensation Planning",
+          "source_id": "synthetic:compensation",
+          "version": "1",
+          "chunk_id": 0
+        }
+      ]
+    },
+    {
+      "identity": "manager",
+      "question": "What does the engineering handbook say about peer review?",
+      "method": "verified_source_excerpt",
+      "answer": "Engineers request one peer review before merging a change. [1]",
+      "citations": [
+        {
+          "title": "Engineering Handbook",
+          "source_id": "synthetic:engineering-handbook",
+          "version": "1",
+          "chunk_id": 0
+        }
+      ]
+    },
+    {
+      "identity": "intern",
+      "question": "What does the engineering handbook say about peer review?",
+      "method": "verified_source_excerpt",
+      "answer": "Engineers request one peer review before merging a change. [1]",
+      "citations": [
+        {
+          "title": "Engineering Handbook",
+          "source_id": "synthetic:engineering-handbook",
+          "version": "1",
+          "chunk_id": 0
+        }
+      ]
+    },
+    {
+      "identity": "intern",
+      "question": "What is the fictional compensation planning budget?",
+      "answer": "This source is not available to this synthetic identity.",
+      "citations": []
+    },
+    {
+      "identity": "manager",
+      "question": "An unsupported question",
+      "answer": "This fixed synthetic demonstration does not support that question.",
+      "citations": []
+    },
+    {
+      "identity": "intern",
+      "question": "An unsupported question",
+      "answer": "This fixed synthetic demonstration does not support that question.",
+      "citations": []
+    }
+  ]
+}

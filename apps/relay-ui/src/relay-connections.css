@@ -1,0 +1,55 @@
+.relay-connections { margin-top: 24px; }
+.relay-source-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+	gap: 12px;
+}
+
+.relay-source-grid .relay-empty-card { margin: 0; }
+.relay-source-grid h2 { display: flex; align-items: center; gap: 9px; margin: 0; }
+.relay-source-grid .relay-provider-mark { width: 33px; height: 33px; border-radius: 8px; }
+.relay-source-grid .relay-provider-mark img { width: 20px; height: 20px; }
+
+.relay-source-grid .relay-provider-state {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 7px;
+	margin: 12px 0 0;
+	color: var(--relay-muted);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.relay-provider-state::before {
+	content: '';
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.relay-source-grid .relay-provider-state[data-status='connected'] { color: var(--relay-accent); }
+
+.relay-source-grid .relay-provider-state:is(
+	[data-status='unavailable'],
+	[data-status='reconnect'],
+	[data-status='permission_required'],
+	[data-status='scope_required'],
+	[data-status='verification_required']
+) { color: var(--relay-warning); }
+
+.relay-source-grid .relay-provider-state + button { display: block; }
+
+.relay-connection-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.relay-sources-manage { margin-top: 20px; }
+
+@media (max-width: 720px) {
+	.relay-connections button, .relay-sources-manage button { min-height: 44px; }
+}

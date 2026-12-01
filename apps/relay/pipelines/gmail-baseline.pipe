@@ -1,0 +1,10 @@
+{
+  "components": [
+    {"id": "tools_1", "provider": "tools", "config": {"hideForm": true, "mode": "Source", "parameters": {}, "type": "tools"}},
+    {"id": "tool_gmail_1", "provider": "tool_gmail", "config": {"type": "tool_gmail", "authType": "user", "access": "readonly", "userToken": "${ROCKETRIDE_RELAY_GMAIL_TOKEN}"}, "control": [{"classType": "tool", "from": "tools_1"}]}
+  ],
+  "source": "tools_1",
+  "project_id": "50d7b037-81d9-4a73-8a94-4657883de12a",
+  "viewport": {"x": 0, "y": 0, "zoom": 1},
+  "version": 1
+}

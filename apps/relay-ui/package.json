@@ -1,0 +1,79 @@
+{
+  "name": "local-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Relay \u2014 a RocketRide app",
+  "license": "MIT",
+  "appManifest": {
+    "id": "local.relay",
+    "publisher": "local",
+    "name": "Relay",
+    "description": "Relay \u2014 a RocketRide app",
+    "icon": "./icon.svg",
+    "readme": "./README.md",
+    "categories": [
+      "custom"
+    ],
+    "mode": "free",
+    "authenticated": false,
+    "projectId": "d09a9d0f-0b3f-4f57-b958-634debdc2051",
+    "contributes": {
+      "configuration": {
+        "title": "Relay authentication",
+        "properties": {
+          "local.relay.auth0Domain": {
+            "type": "string",
+            "default": "",
+            "description": "Local preview only: Auth0 tenant domain (without https://)."
+          },
+          "local.relay.auth0ClientId": {
+            "type": "string",
+            "default": "",
+            "description": "Local preview only: Auth0 single-page application client ID."
+          },
+          "local.relay.auth0Audience": {
+            "type": "string",
+            "default": "",
+            "description": "Local preview only: dedicated Auth0 API audience, distinct from the client ID."
+          },
+          "local.relay.auth0PersistentSession": {
+            "type": "boolean",
+            "default": false,
+            "description": "Local preview only: use Auth0's rotating refresh tokens and browser cache after the pilot tenant enables rotation and offline access."
+          },
+          "local.relay.auth0ConnectedAccountRenewal": {
+            "type": "boolean",
+            "default": false,
+            "description": "Local preview only: renew read-only My Account access after the pilot tenant grants Relay that resource on its multi-resource refresh token policy."
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "tsc --noEmit && rsbuild build",
+    "typecheck": "tsc --noEmit",
+    "test:markdown": "esbuild test/relay-markdown.test.tsx --bundle --platform=node --format=cjs --outfile=node_modules/.cache/relay-markdown-test.cjs && node node_modules/.cache/relay-markdown-test.cjs"
+  },
+  "dependencies": {
+    "@auth0/auth0-react": "^2.30.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "rocketride": "file:../../.rocketride/client/rocketride.tgz",
+    "shell": "file:../../.rocketride/shell/shell.tgz"
+  },
+  "devDependencies": {
+    "@module-federation/rsbuild-plugin": "2.5.1",
+    "@rsbuild/core": "~2.0.11",
+    "@rsbuild/plugin-react": "~2.0.1",
+    "@types/node": "^20.19.41",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "esbuild": "^0.25.12",
+    "react-refresh": "^0.14.2",
+    "typescript": "^5.3.0"
+  }
+}

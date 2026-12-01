@@ -1,0 +1,3 @@
+# The editor-saved OAuth pipeline contains live Google credentials.
+/pipelines/drive-baseline.pipe
+/pipelines/gmail-authenticated.local.pipe

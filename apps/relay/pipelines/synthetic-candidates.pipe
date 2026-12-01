@@ -1,0 +1,12 @@
+{
+  "components": [
+    {"id": "chat_1", "provider": "chat", "config": {"hideForm": true, "mode": "Source", "parameters": {}, "type": "chat"}},
+    {"id": "embedding_1", "provider": "embedding_transformer", "config": {"profile": "miniLM", "parameters": {}}, "input": [{"lane": "questions", "from": "chat_1"}]},
+    {"id": "qdrant_1", "provider": "qdrant", "config": {"profile": "local", "local": {"host": "${ROCKETRIDE_QDRANT_HOST}", "port": 6333, "collection": "${ROCKETRIDE_COLLECTION_NAME}"}, "parameters": {}}, "input": [{"lane": "questions", "from": "embedding_1"}]},
+    {"id": "response_1", "provider": "response_documents", "config": {"laneName": "documents"}, "input": [{"lane": "documents", "from": "qdrant_1"}]}
+  ],
+  "source": "chat_1",
+  "project_id": "0b70a300-a6d2-412b-8a47-96c9a36ba13e",
+  "viewport": {"x": 0, "y": 0, "zoom": 1},
+  "version": 1
+}

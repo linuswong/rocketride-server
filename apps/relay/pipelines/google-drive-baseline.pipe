@@ -1,0 +1,10 @@
+{
+  "components": [
+    {"id": "tools_1", "provider": "tools", "config": {"hideForm": true, "mode": "Source", "parameters": {}, "type": "tools"}},
+    {"id": "tool_drive_1", "provider": "tool_drive", "config": {"type": "tool_drive", "authType": "user", "access": "readonly", "userToken": "${ROCKETRIDE_RELAY_DRIVE_TOKEN}"}, "control": [{"classType": "tool", "from": "tools_1"}]}
+  ],
+  "source": "tools_1",
+  "project_id": "68d95478-2ad5-4602-95f0-703909c1cb10",
+  "viewport": {"x": 0, "y": 0, "zoom": 1},
+  "version": 1
+}

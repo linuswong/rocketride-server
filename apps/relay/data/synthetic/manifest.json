@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "documents": [
+    {
+      "resource": "document:employee-handbook",
+      "title": "Employee Handbook",
+      "source_id": "synthetic:employee-handbook",
+      "file": "employee-handbook.md",
+      "classification": "company",
+      "version": "1"
+    },
+    {
+      "resource": "document:engineering-handbook",
+      "title": "Engineering Handbook",
+      "source_id": "synthetic:engineering-handbook",
+      "file": "engineering-handbook.md",
+      "classification": "engineering",
+      "version": "1"
+    },
+    {
+      "resource": "document:compensation",
+      "title": "Compensation Planning",
+      "source_id": "synthetic:compensation",
+      "file": "compensation.md",
+      "classification": "restricted",
+      "version": "1"
+    }
+  ]
+}

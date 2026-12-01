@@ -1,0 +1,13 @@
+{
+  "components": [
+    {"id": "webhook_1", "provider": "webhook", "config": {"hideForm": true, "mode": "Source", "parameters": {}, "type": "webhook"}},
+    {"id": "parse_1", "provider": "parse", "config": {}, "input": [{"lane": "tags", "from": "webhook_1"}]},
+    {"id": "preprocessor_1", "provider": "preprocessor_langchain", "config": {"profile": "default", "default": {"mode": "strlen", "splitter": "RecursiveCharacterTextSplitter", "strlen": 512}, "parameters": {}}, "input": [{"lane": "text", "from": "parse_1"}]},
+    {"id": "embedding_1", "provider": "embedding_transformer", "config": {"profile": "miniLM", "parameters": {}}, "input": [{"lane": "documents", "from": "preprocessor_1"}]},
+    {"id": "qdrant_1", "provider": "qdrant", "config": {"profile": "local", "local": {"host": "${ROCKETRIDE_QDRANT_HOST}", "port": 6333, "collection": "${ROCKETRIDE_COLLECTION_NAME}"}, "parameters": {}}, "input": [{"lane": "documents", "from": "embedding_1"}]}
+  ],
+  "source": "webhook_1",
+  "project_id": "d11b4031-3de4-40dc-b969-a84dcfdb2dd9",
+  "viewport": {"x": 0, "y": 0, "zoom": 1},
+  "version": 1
+}
