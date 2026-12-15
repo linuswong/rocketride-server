@@ -18,6 +18,7 @@ NODE = ROOT / 'nodes/src/nodes/tool_auth0'
 @pytest.mark.parametrize(
     'filename, kind, fields',
     [
+        ('services.fga.json', 'auth0_fga', ('apiUrl', 'storeId', 'modelId', 'clientId', 'clientSecret')),
         ('services.json', 'auth0', ('domain', 'clientId', 'clientSecret')),
     ],
 )

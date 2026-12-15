@@ -115,6 +115,13 @@ def _response_id(value):
     return value
 
 
+def _response_id(value):
+    """Require an identifier usable by the next helpdesk lookup."""
+    if not value or not value.strip() or value in ('.', '..'):
+        raise Auth0Error('API_ERROR', 'Auth0 returned an invalid identifier.')
+    return value
+
+
 def user(value):
     """Select the user fields exposed to callers."""
     return {
