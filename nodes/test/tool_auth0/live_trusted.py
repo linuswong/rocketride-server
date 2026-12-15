@@ -63,37 +63,42 @@ def main():
         validator = identity.AccessTokenValidator(issuer, required('AUTH0_TEST_API_AUDIENCE'))
         principal = validator.verify(api_token)
         if args.operation == 'ciba':
+            import requests
+
             ciba = load('auth0_live_ciba', 'async_authorization/client.py')
-            client = ciba.CibaClient(
-                issuer,
-                required('AUTH0_TEST_CLIENT_ID'),
-                required('AUTH0_TEST_CLIENT_SECRET'),
-                required('AUTH0_TEST_API_AUDIENCE'),
-            )
-            expected = required('AUTH0_TEST_CIBA_EXPECTED')
-            if expected not in ('token_received', 'access_denied', 'expired_token'):
-                raise ValueError('Invalid expected CIBA outcome.')
-            start = time.monotonic()
-            result = client.initiate(principal.subject, 'Approve the Auth0 integration test', requested_expiry=60)
-            interval = result['interval']
-            while time.monotonic() < start + result['expires_in'] + 10:
-                time.sleep(interval)
-                response = client.poll(result['auth_req_id'])
-                status = response['status']
-                if status == 'slow_down':
-                    interval += 5
-                elif status != 'authorization_pending':
-                    if (
-                        status == 'token_received'
-                        and validator.verify(response['access_token']).subject != principal.subject
-                    ):
-                        raise ValueError('CIBA token subject mismatch.')
-                    print(
-                        f'CIBA outcome: {status}; expected outcome {"matched" if status == expected else "did not match"}.'
-                    )
-                    return 0 if status == expected else 1
-            print('CIBA polling ended without a terminal provider response.')
-            return 1
+            with requests.Session() as http:
+                http.trust_env = False
+                client = ciba.CibaClient(
+                    issuer,
+                    required('AUTH0_TEST_CLIENT_ID'),
+                    required('AUTH0_TEST_CLIENT_SECRET'),
+                    required('AUTH0_TEST_API_AUDIENCE'),
+                    http=http,
+                )
+                expected = required('AUTH0_TEST_CIBA_EXPECTED')
+                if expected not in ('token_received', 'access_denied', 'expired_token'):
+                    raise ValueError('Invalid expected CIBA outcome.')
+                start = time.monotonic()
+                result = client.initiate(principal.subject, 'Approve the Auth0 integration test', requested_expiry=60)
+                interval = result['interval']
+                while time.monotonic() < start + result['expires_in'] + 10:
+                    time.sleep(interval)
+                    response = client.poll(result['auth_req_id'])
+                    status = response['status']
+                    if status == 'slow_down':
+                        interval += 5
+                    elif status != 'authorization_pending':
+                        if (
+                            status == 'token_received'
+                            and validator.verify(response['access_token']).subject != principal.subject
+                        ):
+                            raise ValueError('CIBA token subject mismatch.')
+                        print(
+                            f'CIBA outcome: {status}; expected outcome {"matched" if status == expected else "did not match"}.'
+                        )
+                        return 0 if status == expected else 1
+                print('CIBA polling ended without a terminal provider response.')
+                return 1
         account_token = required('AUTH0_TEST_ACCOUNT_TOKEN')
         account_validator = identity.AccessTokenValidator(issuer, issuer + 'me/')
         accounts = accounts_mod.ConnectedAccounts(issuer, validator, account_validator, required('AUTH0_TEST_CALLBACK'))

@@ -72,8 +72,16 @@ def test_packaged_fga_tool_discovery():
     executable = os.environ.get('AUTH0_TEST_ENGINE')
     if not executable:
         pytest.skip('requires a disposable engine runtime')
+    nodes_dir = Path(executable).resolve().parent / 'seed' / 'nodes'
+    assert (nodes_dir / 'tool_auth0' / 'fga' / 'IInstance.py').is_file(), 'Rebuild the v3 runtime with the Auth0 seed'
     script = """
+import inspect
+from pathlib import Path
+import os
 from nodes.tool_auth0.fga.IInstance import IInstance
+expected_path = Path(os.environ['RR_NODES']) / 'tool_auth0' / 'fga' / 'IInstance.py'
+assert Path(inspect.getfile(IInstance)).samefile(expected_path)
+
 node = object.__new__(IInstance)
 node._tool_config_description = lambda: ''
 descriptors = {item['name']: item for item in node._build_tool_descriptors(node._collect_tool_methods())}
@@ -92,7 +100,7 @@ assert descriptors['fga_check']['outputSchema']['properties']['allowed']['type']
     subprocess.run(
         [executable, '-c', script],
         cwd=Path(executable).parent,
-        env={**os.environ, 'UV_OFFLINE': '1'},
+        env={**os.environ, 'UV_OFFLINE': '1', 'RR_NODES': str(nodes_dir)},
         check=True,
         timeout=120,
         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
@@ -117,15 +125,13 @@ def test_packaged_fga_sequential_and_native_batch(tmp_path):
         port = sock.getsockname()[1]
     env = dict(
         os.environ,
-        HTTPS_PROXY=f'http://127.0.0.1:{proxy.server_port}',
-        REQUESTS_CA_BUNDLE=str(cert),
-        NO_PROXY='127.0.0.1,localhost',
+        RR_OUTBOUND_PROXY=f'http://127.0.0.1:{proxy.server_port}',
+        RR_OUTBOUND_CA_FILE=str(cert),
         RR_APIKEY='synthetic-key',
         UV_OFFLINE='1',
     )
-    env['https_proxy'] = env['HTTPS_PROXY']
-    env['no_proxy'] = env['NO_PROXY']
     env.pop('RR_MOCK', None)
+    env.pop('RR_NODES', None)
     log = (tmp_path / 'engine.log').open('w+', encoding='utf-8')
     process = subprocess.Popen(
         [

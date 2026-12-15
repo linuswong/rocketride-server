@@ -34,9 +34,7 @@ class FgaTupleWriter(FgaClient):
             token = self._token_supplier()
             if not isinstance(token, str) or not token.strip():
                 raise FgaError('FGA service authentication failed.')
-            import requests
-
-            response = requests.post(
+            response = self._http.post(
                 self._base + '/write',
                 headers={'Authorization': 'Bearer ' + token},
                 json=body,

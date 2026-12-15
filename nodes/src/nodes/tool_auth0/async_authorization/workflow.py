@@ -122,9 +122,7 @@ class ApprovedActionWorkflow:
                 return 'expired'
             if now < next_poll:
                 return 'pending'
-            # Acquire the poll lease so concurrent callers cannot consume the
-            # same CIBA response or execute the action twice.
-            if not self._transition(action_id, 'pending', 'polling'):
+            if not self._claim_poll(action_id, next_poll):
                 return 'busy'
             try:
                 result = self._ciba.poll(request_id)
@@ -176,6 +174,18 @@ class ApprovedActionWorkflow:
             raise
         except Exception:
             raise ActionError('Action request failed.') from None
+
+    def _claim_poll(self, action_id, next_poll):
+        """Claim only the schedule we read, even if a concurrent poll already returned to pending."""
+        with self._db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            now = time.time()
+            cursor = db.execute(
+                "UPDATE auth0_actions SET state='polling' WHERE id=? AND state='pending' "
+                'AND next_poll=? AND next_poll<=? AND expires_at>?',
+                (action_id, next_poll, now, now),
+            )
+            return cursor.rowcount == 1
 
     def _transition(self, action_id, expected, target):
         with self._db() as db:

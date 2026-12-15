@@ -18,7 +18,7 @@ class AuthorizationError(RuntimeError):
 class CibaClient:
     """Initiate and poll an Auth0 backchannel authorization request."""
 
-    def __init__(self, issuer, client_id, client_secret, audience, *, timeout=5):
+    def __init__(self, issuer, client_id, client_secret, audience, *, timeout=5, http=requests):
         parsed = urlsplit(issuer) if isinstance(issuer, str) else None
         if (
             not parsed
@@ -35,6 +35,7 @@ class CibaClient:
             raise ValueError('Resolved client credentials and API audience are required.')
         if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 < timeout <= 30:
             raise ValueError('Invalid timeout.')
+        self._http = http
         self._issuer, self._id, self._secret, self._audience, self._timeout = (
             issuer,
             client_id,
@@ -108,7 +109,7 @@ class CibaClient:
 
     def _request(self, path, payload, *, allow_oauth_errors=False):
         try:
-            response = requests.post(self._issuer + path, data=payload, timeout=self._timeout, allow_redirects=False)
+            response = self._http.post(self._issuer + path, data=payload, timeout=self._timeout, allow_redirects=False)
             result = response.json()
             if not isinstance(result, dict):
                 raise AuthorizationError('Auth0 returned an invalid response.')

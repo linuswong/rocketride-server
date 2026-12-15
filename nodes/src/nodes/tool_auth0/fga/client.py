@@ -25,11 +25,12 @@ def regional_url(api_url):
 class ClientCredentials:
     """Obtain read-only FGA service tokens without exposing them to tools."""
 
-    def __init__(self, client_id, client_secret, audience, *, timeout=5):
+    def __init__(self, client_id, client_secret, audience, *, timeout=5, http=requests):
         if not all(isinstance(x, str) and x.strip() and '${' not in x for x in (client_id, client_secret)):
             raise ValueError('Resolved FGA client credentials are required.')
         if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 < timeout <= 30:
             raise ValueError('Timeout must be greater than zero and at most 30 seconds.')
+        self._http = http
         self._client_id = client_id
         self._secret = client_secret
         self._audience = regional_url(audience) + '/'
@@ -44,7 +45,7 @@ class ClientCredentials:
             if self._cached and time.monotonic() < self._cached[1]:
                 return self._cached[0]
             try:
-                response = requests.post(
+                response = self._http.post(
                     'https://auth.fga.dev/oauth/token',
                     json={
                         'grant_type': 'client_credentials',

@@ -50,6 +50,34 @@ def test_approval_is_bound_revalidated_and_claimed_once(setup_workflow):
     assert ciba.poll.call_count == 1
 
 
+@pytest.mark.parametrize('status,delay', [('authorization_pending', 1), ('slow_down', 6)])
+def test_stale_poll_cannot_override_new_deadline(setup_workflow, monkeypatch, status, delay):
+    _, flow, clock, ciba, execute, _ = setup_workflow
+    action = flow.propose('token', {'action': 'send'})
+    clock[0] = 102
+    ciba.poll.return_value = {'status': status}
+    claim = flow._claim_poll
+
+    def finish_other_poll_first(action_id, next_poll):
+        # Another worker completes a full poll between this caller's read and claim.
+        monkeypatch.setattr(flow, '_claim_poll', claim)
+        assert flow.poll_and_execute('token', action) == 'pending'
+        return claim(action_id, next_poll)
+
+    monkeypatch.setattr(flow, '_claim_poll', finish_other_poll_first)
+    assert flow.poll_and_execute('token', action) == 'busy'
+    clock[0] += delay - 0.5
+    assert flow.poll_and_execute('token', action) == 'pending'
+    ciba.poll.assert_called_once_with('request')
+    clock[0] += 0.5
+    ciba.poll.return_value = {'status': 'authorization_pending'}
+    assert flow.poll_and_execute('token', action) == 'pending'
+    clock[0] += delay - 0.5
+    assert flow.poll_and_execute('token', action) == 'pending'
+    assert ciba.poll.call_count == 2
+    execute.assert_not_called()
+
+
 @pytest.mark.parametrize('provider_status,expected', [('access_denied', 'denied'), ('expired_token', 'expired')])
 def test_denial_and_expiration_do_not_execute(setup_workflow, provider_status, expected):
     _, flow, clock, ciba, execute, _ = setup_workflow

@@ -6,7 +6,9 @@ The local fixture uses only synthetic credentials and a local TLS fake FGA
 provider. Use a disposable named-pipes-v3 Windows runtime built with this
 checkout's node packages, Python SDK and offline dependency cache. Both
 fixtures create and remove a temporary personal connection. Keep the
-runtime isolated from shared servers and real credentials.
+runtime isolated from shared servers and real credentials. The discovery check
+loads the packaged Auth0 code from `server/seed/nodes` through `RR_NODES` in
+its subprocess. The pipeline check uses normal runtime installation.
 
 ```powershell
 $env:AUTH0_TEST_ENGINE = (Resolve-Path 'build/auth0-isolated-runtime/server/engine.exe').Path

@@ -6,10 +6,40 @@ import re
 
 DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.readonly'
 DOC_MIME = 'application/vnd.google-apps.document'
+MAX_EXCERPT_BYTES = 64 * 1024
 
 
 class DriveAccessError(RuntimeError):
     """A sanitized authorization or Drive failure."""
+
+
+def _excerpt(file_id, mime, provider_token):
+    """Read at most one excerpt, including when an export cannot serve byte ranges."""
+    from ai.common.utils import no_cookie_session
+
+    url = f'https://www.googleapis.com/drive/v3/files/{file_id}'
+    if mime == DOC_MIME:
+        url += '/export'
+        params = {'mimeType': 'text/plain'}
+    elif mime == 'text/plain':
+        params = {'alt': 'media', 'supportsAllDrives': 'true'}
+    else:
+        raise DriveAccessError('Drive file must be a Google Doc or plain text.')
+
+    # Ask for uncompressed bytes and close the stream after the prefix. The
+    # discovery client's execute() otherwise buffers the complete response.
+    headers = {'Authorization': 'Bearer ' + provider_token, 'Accept-Encoding': 'identity'}
+    with no_cookie_session() as http:
+        with http.get(
+            url, params=params, headers=headers, stream=True, timeout=(5, 15), allow_redirects=False
+        ) as response:
+            if (
+                response.status_code != 200
+                or response.headers.get('Content-Encoding', 'identity').lower() != 'identity'
+            ):
+                raise DriveAccessError('Drive file is unavailable.')
+            data = response.raw.read(MAX_EXCERPT_BYTES, decode_content=False)
+            return data.decode('utf-8-sig', errors='replace')
 
 
 def read_connected(vault, accounts, api_token, account_token, account_id, file_id, *, authorize, google_client):
@@ -35,15 +65,8 @@ def read_connected(vault, accounts, api_token, account_token, account_id, file_i
             )
             if metadata.get('id') != file_id or metadata.get('trashed') is not False:
                 raise DriveAccessError('Drive file is unavailable.')
-            mime = metadata.get('mimeType')
-            if mime == DOC_MIME:
-                request = files.export_media(fileId=file_id, mimeType='text/plain')
-            elif mime == 'text/plain':
-                request = files.get_media(fileId=file_id, supportsAllDrives=True)
-            else:
-                raise DriveAccessError('Drive file must be a Google Doc or plain text.')
-            binary = google_client.execute(profile, request, binary=True)
-            return {'title': metadata['name'], 'text': binary[:65536].decode('utf-8-sig', errors='replace')}
+            text = _excerpt(file_id, metadata.get('mimeType'), provider_token)
+            return {'title': metadata['name'], 'text': text}
         finally:
             service.close()
 

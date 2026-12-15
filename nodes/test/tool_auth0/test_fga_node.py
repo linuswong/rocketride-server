@@ -91,7 +91,10 @@ def test_node_lifecycle_initializes_and_clears_credentials(node, modules):
     get_config.assert_called_once_with('auth0_fga')
     assert global_node.client is not None
     credentials = global_node.credentials
+    http = global_node._http
+    assert global_node.client._http is http and credentials._http is http
     global_node.endGlobal()
+    http.close.assert_called_once_with()
     assert global_node.client is None and credentials._secret is None
 
 
@@ -136,11 +139,11 @@ def test_unresolved_secret_and_untrusted_endpoint_are_rejected(modules):
         'clientSecret': '${ROCKETRIDE_FGA_SECRET}',
     }
     with pytest.raises(ValueError):
-        global_module.build_client(cfg)
+        global_module.build_client(cfg, Mock())
     cfg['clientSecret'] = 'secret'
     cfg['apiUrl'] = 'https://api.us1.fga.dev.attacker.example'
     with pytest.raises(ValueError):
-        global_module.build_client(cfg)
+        global_module.build_client(cfg, Mock())
 
 
 @pytest.mark.parametrize(
@@ -341,3 +344,25 @@ def test_admin_tuple_sync_is_separate_and_does_not_expose_tool(modules, monkeypa
     with pytest.raises(client_module.FgaError) as error:
         writer.write_tuples(deletes=[item])
     assert 'write-token' not in str(error.value)
+
+
+def test_tuple_writer_uses_only_supplied_transport(modules, monkeypatch):
+    module, client_module, _ = modules
+    admin = importlib.import_module(module.__name__ + '.admin')
+    default_post = Mock(side_effect=AssertionError('Unexpected default transport'))
+    monkeypatch.setattr(client_module.requests, 'post', default_post)
+    http = Mock()
+    http.post.return_value.status_code = 204
+    writer = admin.FgaTupleWriter(
+        'https://api.us1.fga.dev', 'Store123', 'Model123', lambda: 'synthetic', http=http, timeout=3
+    )
+    item = {'user': 'user:test', 'relation': 'viewer', 'object': 'document:test'}
+    writer.write_tuples(deletes=[item])
+    http.post.assert_called_once_with(
+        'https://api.us1.fga.dev/stores/Store123/write',
+        headers={'Authorization': 'Bearer synthetic'},
+        json={'authorization_model_id': 'Model123', 'deletes': {'tuple_keys': [item]}},
+        timeout=3,
+        allow_redirects=False,
+    )
+    default_post.assert_not_called()

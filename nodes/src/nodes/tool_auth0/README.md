@@ -58,7 +58,7 @@ The trusted Connected Accounts helper exposes a numeric `retry_after` delay in s
 
 The trusted host helper `AccessTokenValidator` fetches public signing keys on each check by default. A host may set `signing_key_ttl` to an integer from 0 to 60 seconds. A removed key can remain valid for that interval. An unknown key ID triggers a fresh lookup. A failed refresh never falls back to old keys. Each call verifies the token signature and claims.
 
-Trusted Python hosts may supply a Requests-compatible `http` transport to `AccessTokenValidator`, `ConnectedAccounts`, `TokenVault` and `FgaClient`. The default is the Requests module. A custom transport handles privileged requests. Keep it host-controlled, verify TLS, honor disabled redirects and timeouts, and isolate cookies and credentials across requests. Connection reuse must preserve every authorization check. Never supply this dependency through tool arguments.
+Trusted Python hosts may supply a Requests-compatible `http` transport to `AccessTokenValidator`, `ConnectedAccounts`, `TokenVault`, `CibaClient`, `ClientCredentials`, `FgaClient` and `FgaTupleWriter`. The default is the Requests module. A custom transport handles privileged requests. Keep it host-controlled, verify TLS, honor disabled redirects and timeouts, and isolate cookies and credentials across requests. Connection reuse must preserve every authorization check. Never supply this dependency through tool arguments.
 
 ## Notes
 

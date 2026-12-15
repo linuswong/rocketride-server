@@ -94,6 +94,18 @@ def test_ciba_initiate_constructs_official_request(monkeypatch):
     assert post.call_args.kwargs['allow_redirects'] is False
 
 
+def test_ciba_honors_host_transport():
+    http = Mock()
+    http.post.side_effect = [
+        response(200, {'auth_req_id': 'req', 'expires_in': 100, 'interval': 1}),
+        response(400, {'error': 'authorization_pending'}),
+    ]
+    client = ciba.CibaClient(ISSUER, 'client', 'secret', 'https://api.example/', http=http)
+    request = client.initiate('auth0|user', 'Approve synthetic action')
+    assert client.poll(request['auth_req_id']) == {'status': 'authorization_pending'}
+    assert [call.args[0] for call in http.post.call_args_list] == [ISSUER + 'bc-authorize', ISSUER + 'oauth/token']
+
+
 @pytest.mark.parametrize('expiry', [1, 300])
 def test_ciba_requested_expiry(monkeypatch, expiry):
     post = Mock(return_value=response(200, {'auth_req_id': 'request', 'expires_in': expiry, 'interval': 5}))
