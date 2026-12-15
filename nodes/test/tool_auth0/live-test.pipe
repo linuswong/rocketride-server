@@ -1,0 +1,35 @@
+{
+  "components": [
+    {
+      "id": "tools_1",
+      "provider": "tools",
+      "config": {
+        "hideForm": true,
+        "mode": "Source",
+        "type": "tools"
+      }
+    },
+    {
+      "id": "tool_auth0_fga_1",
+      "provider": "tool_auth0_fga",
+      "config": {
+        "type": "tool_auth0_fga"
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "tools_1"
+        }
+      ]
+    }
+  ],
+  "source": "tools_1",
+  "project_id": "e1c27f52-3ff2-4c57-a4ff-5943da5700a9",
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "version": 1,
+  "schema": 2
+}

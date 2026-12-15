@@ -27,10 +27,8 @@ def tool(node):
     return instance, client, sys.modules[package.__name__ + '.auth0_client']
 
 
-@pytest.fixture
-def dispatched_tool(tool, monkeypatch):
-    """Use RocketRide's actual dispatch implementation with isolated engine types."""
-    instance, client, _ = tool
+def load_dispatcher(monkeypatch):
+    """Load RocketRide's actual dispatch implementation with isolated engine types."""
     root = test_configuration.NODE.parents[3]
     path = root / 'packages/rocketlib/lib/rocketlib/filters.py'
     package = types.ModuleType('auth0_dispatch_rocketlib')
@@ -61,7 +59,16 @@ def dispatched_tool(tool, monkeypatch):
     monkeypatch.setitem(sys.modules, spec.name, filters)
     spec.loader.exec_module(filters)
 
-    class DispatchInstance(type(instance), filters.IInstanceBase):
+    return filters.IInstanceBase
+
+
+@pytest.fixture
+def dispatched_tool(tool, monkeypatch):
+    """Dispatch calls through the real tool handler."""
+    instance, client, _ = tool
+    dispatcher = load_dispatcher(monkeypatch)
+
+    class DispatchInstance(type(instance), dispatcher):
         """Combine the node with the actual RocketRide dispatcher."""
 
     combined = DispatchInstance()

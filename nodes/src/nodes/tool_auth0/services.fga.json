@@ -1,0 +1,73 @@
+{
+	"title": "Auth0 FGA",
+	"version": "1.0.0",
+	"protocol": "tool_auth0_fga://",
+	"classType": [
+		"tool"
+	],
+	"capabilities": [
+		"invoke",
+		"experimental"
+	],
+	"register": "filter",
+	"node": "python",
+	"path": "nodes.tool_auth0.fga",
+	"prefix": "auth0fga",
+	"icon": "auth0.svg",
+	"documentation": "https://docs.rocketride.ai/nodes/tool_auth0/fga",
+	"description": [
+		"Read-only Auth0 FGA relationship checks for trusted pipelines.",
+		"Not an identity boundary or a substitute for mandatory authorization."
+	],
+	"tile": [],
+	"lanes": {},
+	"propertyDefinitions": {
+		"tool_auth0_fga.apiUrl": {
+			"type": "string",
+			"title": "Regional API URL",
+			"description": "Auth0 FGA regional URL, for example https://api.us1.fga.dev.",
+			"required": true
+		},
+		"tool_auth0_fga.storeId": {
+			"type": "string",
+			"title": "Store ID",
+			"description": "The authorized FGA store ID.",
+			"required": true
+		},
+		"tool_auth0_fga.modelId": {
+			"type": "string",
+			"title": "Authorization model ID",
+			"description": "The pinned authorization model ID.",
+			"required": true
+		},
+		"tool_auth0_fga.clientId": {
+			"type": "string",
+			"title": "Client ID",
+			"description": "Read-only Auth0 FGA client ID.",
+			"required": true
+		},
+		"tool_auth0_fga.clientSecret": {
+			"type": "string",
+			"title": "Client secret",
+			"description": "Client secret for the read-only Auth0 FGA application.",
+			"secret": true,
+			"trim": false,
+			"required": true
+		}
+	},
+	"properties": [
+		"type"
+	],
+	"credentials": {
+		"type": "auth0_fga",
+		"label": "Auth0 FGA",
+		"description": "Read-only Auth0 FGA relationship checks for trusted pipelines.",
+		"properties": [
+			"tool_auth0_fga.apiUrl",
+			"tool_auth0_fga.storeId",
+			"tool_auth0_fga.modelId",
+			"tool_auth0_fga.clientId",
+			"tool_auth0_fga.clientSecret"
+		]
+	}
+}

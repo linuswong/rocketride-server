@@ -50,8 +50,13 @@ def node(monkeypatch):
         monkeypatch.setitem(sys.modules, name, module)
     common = NODE.parents[3] / 'packages' / 'ai' / 'src' / 'ai' / 'common'
     get_config = Mock()
+    credential_spec = importlib.util.spec_from_file_location(
+        'auth0_test_credentials', NODE.parents[3] / 'packages/rocketlib/lib/rocketlib/credentials.py'
+    )
+    credentials = importlib.util.module_from_spec(credential_spec)
+    credential_spec.loader.exec_module(credentials)
     rocketlib.IGlobalBase.server = types.SimpleNamespace(
-        credentials=lambda kind: types.SimpleNamespace(fields=get_config(kind))
+        credentials=lambda kind: credentials.Credential({'type': kind, 'fields': get_config(kind)})
     )
 
     utils = types.ModuleType('ai.common.utils')
